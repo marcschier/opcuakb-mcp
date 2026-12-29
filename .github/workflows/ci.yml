@@ -7,9 +7,11 @@ on:
     branches: [main]
 
 env:
-  DOTNET_VERSION: '10.0.404'
+  DOTNET_VERSIONS: |-
+    10.0.405
+    11.0.101
   NBGV_VERSION: '3.10.94'
-  BUILDX_VERSION: 'v0.39.0'
+  BUILDX_VERSION: 'v0.39.1'
   REGISTRY: ghcr.io
 
 permissions:
@@ -33,7 +35,7 @@ jobs:
       - name: Setup .NET
         uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
         with:
-          dotnet-version: ${{ env.DOTNET_VERSION }}
+          dotnet-version: ${{ env.DOTNET_VERSIONS }}
 
       - name: Restore
         run: dotnet restore -p:NuGetAuditMode=all -p:WarningsAsErrors=NU1901%3BNU1902%3BNU1903%3BNU1904
@@ -42,13 +44,18 @@ jobs:
         run: dotnet build --no-restore -c Release
 
       - name: Prepare verified publisher inputs
-        run: ./scripts/prepare-test-inputs.ps1
+        run: |
+          $ErrorActionPreference = 'Stop'
+          ./scripts/prepare-test-inputs.ps1
+          Copy-Item ./src/OpcUaKb.Test/bin/Release/net10.0/testdata/opc-10000-3-v1.05.06-* -Destination ./src/OpcUaKb.Test/bin/Release/net11.0/testdata
 
       - name: Run existing offline tests
         run: |
-          foreach ($selector in @('url', 'sts', 'html', 'mapping')) {
-            dotnet run --project src/OpcUaKb.Test -c Release --no-build -- $selector
-            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          foreach ($framework in @('net10.0', 'net11.0')) {
+            foreach ($selector in @('url', 'sts', 'html', 'mapping')) {
+              dotnet run --project src/OpcUaKb.Test -c Release --no-build -f $framework -- $selector
+              if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+            }
           }
 
       - name: Qualify dotnet tool packaging
@@ -79,7 +86,7 @@ jobs:
         uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
         with:
           version: ${{ env.BUILDX_VERSION }}
-          driver-opts: image=moby/buildkit:v0.35.0
+          driver-opts: image=moby/buildkit:v0.35.2
       - name: Build container without publishing
         uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
         with:
@@ -102,7 +109,7 @@ jobs:
       - name: Setup .NET
         uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
         with:
-          dotnet-version: ${{ env.DOTNET_VERSION }}
+          dotnet-version: ${{ env.DOTNET_VERSIONS }}
 
       - name: Get version from NBGV
         id: nbgv
@@ -207,7 +214,7 @@ jobs:
       - name: Setup .NET
         uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
         with:
-          dotnet-version: ${{ env.DOTNET_VERSION }}
+          dotnet-version: ${{ env.DOTNET_VERSIONS }}
 
       - name: Get version from NBGV
         id: nbgv
@@ -231,7 +238,7 @@ jobs:
         uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
         with:
           version: ${{ env.BUILDX_VERSION }}
-          driver-opts: image=moby/buildkit:v0.35.0
+          driver-opts: image=moby/buildkit:v0.35.2
 
       - name: Extract metadata
         id: meta

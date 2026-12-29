@@ -4,9 +4,9 @@
 
 [![Build](https://github.com/marcschier/opcuakb-mcp/actions/workflows/ci.yml/badge.svg)](https://github.com/marcschier/opcuakb-mcp/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
-[![.NET 10](https://img.shields.io/badge/.NET-10.0-purple)](https://dotnet.microsoft.com/download/dotnet/10.0)
-[![MCP](https://img.shields.io/badge/MCP-2.4-green)](https://modelcontextprotocol.io)
-[![Version](https://img.shields.io/badge/version-5.0.5-orange)](version.json)
+[![.NET 10 and 11](https://img.shields.io/badge/.NET-10.0%20%7C%2011.0-purple)](https://dotnet.microsoft.com/download/dotnet)
+[![MCP](https://img.shields.io/badge/MCP-2.5-green)](https://modelcontextprotocol.io)
+[![Version](https://img.shields.io/badge/version-5.1.0-orange)](version.json)
 
 <br clear="left"/>
 
@@ -297,24 +297,29 @@ See [`src/README.md`](src/README.md) for running locally, project details, and s
 
 ## Build and release maintenance
 
-Version **5.0.5** is a stable maintenance release following v5.0.4. It updates
-the MCP SDK to 2.4.0, AngleSharp to 1.10.3, and .NET 10 servicing dependencies
-to 10.0.15, with SDK 10.0.404. CI uses the matching setup-dotnet, Buildx, and
-BuildKit releases. The .NET 10 target, public MCP tool surface, authentication
-defaults, and Hosted Agent Responses v1 protocol remain unchanged. The SDK is
-pinned in `global.json`; all three Dockerfiles pin current servicing images
-and their verified manifest digests.
+Version **5.1.0** adds .NET 11 alongside .NET 10 in all projects and the MCP
+dotnet tool package. It also updates the MCP SDK to 2.5.0, AngleSharp to
+1.11.4, and Azure Search and Storage libraries. The MCP SDK requires
+Microsoft.Extensions 11.0.1. The MCP server pins a patched
+`Microsoft.Bcl.Cryptography` version to address a transitive NuGet advisory.
+CI uses SDK 11.0.101 and updates Buildx and BuildKit. The containers still
+publish for .NET 10 and run on .NET 10.0.16. The public MCP tool surface,
+authentication defaults, and Hosted Agent Responses v1 protocol are unchanged.
 
 ```powershell
 dotnet build -c Release
 .\scripts\prepare-test-inputs.ps1
-foreach ($selector in @('url', 'sts', 'html', 'mapping')) {
-    dotnet run --project src\OpcUaKb.Test -c Release --no-build -- $selector
-    if ($LASTEXITCODE -ne 0) { throw "Test selector '$selector' failed." }
+Copy-Item .\src\OpcUaKb.Test\bin\Release\net10.0\testdata\opc-10000-3-v1.05.06-* `
+    -Destination .\src\OpcUaKb.Test\bin\Release\net11.0\testdata
+foreach ($framework in @('net10.0', 'net11.0')) {
+    foreach ($selector in @('url', 'sts', 'html', 'mapping')) {
+        dotnet run --project src\OpcUaKb.Test -c Release --no-build -f $framework -- $selector
+        if ($LASTEXITCODE -ne 0) { throw "Test selector '$selector' failed on $framework." }
+    }
 }
 ```
 
-CI executes these existing tests on Windows and Linux, audits all resolved
+CI executes these existing tests on both target frameworks on Windows and Linux, audits all resolved
 NuGet dependencies, packages the dotnet tool, and builds all three containers
 before publishing. The live Azure KB tests still require `SEARCH_API_KEY` and
 are not part of this offline qualification.

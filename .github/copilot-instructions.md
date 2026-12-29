@@ -7,10 +7,10 @@
 dotnet build
 
 # Run the pipeline locally (requires env vars — see README.md "Manual Pipeline Run")
-dotnet run --project src/OpcUaKb.Pipeline
+dotnet run --project src/OpcUaKb.Pipeline -f net10.0
 
 # Run the custom MCP server (requires SEARCH_ENDPOINT and SEARCH_API_KEY)
-dotnet run --project src/OpcUaKb.McpServer
+dotnet run --project src/OpcUaKb.McpServer -f net10.0
 
 # Run the hosted agent locally (requires Azure CLI login + MCP_SERVER_URL)
 # See src/OpcUaKb.HostedAgent/README.md.
@@ -144,11 +144,11 @@ https://{search}.search.windows.net/knowledgebases/{kb}/mcp?api-version=2025-11-
 
 ## Conventions
 
-- .NET 10, nullable enabled, implicit usings
+- .NET 10 and .NET 11, nullable enabled, implicit usings
 - Top-level statements for all console apps (Pipeline, Setup, Test, McpServer, HostedAgent)
 - Sealed classes preferred
 - No explicit namespaces in Pipeline project
-- NuGet: `Azure.Search.Documents` 12.0.0, `Azure.AI.OpenAI` 2.9.0-beta.1, `AngleSharp` 1.10.3, `ModelContextProtocol.AspNetCore` 2.4.0 (server), `Microsoft.AspNetCore.Authentication.JwtBearer` 10.0.15 (server — opt-in entra mode), `ModelContextProtocol` 2.4.0 (Core + HostedAgent client), `Microsoft.Agents.AI.Foundry.Hosting` 1.11.1-preview.260625.1 (HostedAgent), `Azure.AI.Projects` 2.1.0-beta.4 (HostedAgent)
+- NuGet: `Azure.Search.Documents` 12.1.0, `Azure.AI.OpenAI` 2.9.0-beta.1, `AngleSharp` 1.11.4, `ModelContextProtocol.AspNetCore` 2.5.0 (server), `Microsoft.AspNetCore.Authentication.JwtBearer` 10.0.16 (server — opt-in entra mode), `ModelContextProtocol` 2.5.0 (Core + HostedAgent client), `Microsoft.Agents.AI.Foundry.Hosting` 1.11.1-preview.260625.1 (HostedAgent), `Azure.AI.Projects` 2.1.0-beta.4 (HostedAgent)
 - Structured logging: `[PHASE] Key=Value` format for KQL dashboard queries
 - Pipeline status tracked in `_pipeline-status.json` blob
 - MCP server uses static tool classes with `[McpServerToolType]` / `[McpServerTool]` attributes
