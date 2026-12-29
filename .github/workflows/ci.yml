@@ -50,6 +50,7 @@ jobs:
           Copy-Item ./src/OpcUaKb.Test/bin/Release/net10.0/testdata/opc-10000-3-v1.05.06-* -Destination ./src/OpcUaKb.Test/bin/Release/net11.0/testdata
 
       - name: Run existing offline tests
+        id: offline-tests
         run: |
           foreach ($framework in @('net10.0', 'net11.0')) {
             foreach ($selector in @('url', 'sts', 'html', 'mapping')) {
@@ -57,6 +58,23 @@ jobs:
               if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
             }
           }
+
+      - name: Report publisher HTML structure on parser failure
+        if: failure() && steps.offline-tests.outcome == 'failure'
+        run: |
+          $path = './src/OpcUaKb.Test/bin/Release/net10.0/testdata/opc-10000-3-v1.05.06-full.html'
+          $html = Get-Content -LiteralPath $path -Raw
+          $outline = [ordered]@{
+            bytes = (Get-Item -LiteralPath $path).Length
+            mainTags = [regex]::Matches($html, '(?i)<main(?=\s|>)').Count
+            contentIds = [regex]::Matches($html, '(?i)\bid\s*=\s*["'']content["'']').Count
+            fullDocumentMarkers = [regex]::Matches($html, '(?i)\bfull-document\b').Count
+            sectionNumberMarkers = [regex]::Matches($html, '(?i)\bsec-number\b').Count
+            numberedHeadings = [regex]::Matches($html, '(?i)<h[2-6](?=\s|>)').Count
+            expectedFigure = $html.Contains('8014926a8f9a58f706ff2536d9d67a2eeca85592677b97489fe9370db2382299')
+            challengeMarkers = [regex]::IsMatch($html, '(?i)cf-chl|challenge-platform|access denied|request blocked|captcha')
+          }
+          $outline | ConvertTo-Json -Compress
 
       - name: Qualify dotnet tool packaging
         run: dotnet pack src/OpcUaKb.McpServer -c Release --no-build -o ./nupkg -p:RepositoryCommit=${{ github.sha }}
