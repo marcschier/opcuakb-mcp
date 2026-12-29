@@ -305,6 +305,8 @@ Microsoft.Extensions 11.0.1. The MCP server pins a patched
 CI uses SDK 11.0.101 and updates Buildx and BuildKit. The containers still
 publish for .NET 10 and run on .NET 10.0.16. The public MCP tool surface,
 authentication defaults, and Hosted Agent Responses v1 protocol are unchanged.
+The spec parser accepts the publisher's new section wrappers as well as the
+previous flat HTML layout.
 
 ```powershell
 dotnet build -c Release

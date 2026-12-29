@@ -50,7 +50,6 @@ jobs:
           Copy-Item ./src/OpcUaKb.Test/bin/Release/net10.0/testdata/opc-10000-3-v1.05.06-* -Destination ./src/OpcUaKb.Test/bin/Release/net11.0/testdata
 
       - name: Run existing offline tests
-        id: offline-tests
         run: |
           foreach ($framework in @('net10.0', 'net11.0')) {
             foreach ($selector in @('url', 'sts', 'html', 'mapping')) {
@@ -58,37 +57,6 @@ jobs:
               if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
             }
           }
-
-      - name: Report publisher HTML structure on parser failure
-        if: failure() && steps.offline-tests.outcome == 'failure'
-        run: |
-          $path = './src/OpcUaKb.Test/bin/Release/net10.0/testdata/opc-10000-3-v1.05.06-full.html'
-          $html = Get-Content -LiteralPath $path -Raw
-          $ErrorActionPreference = 'Stop'
-          Add-Type -Path ./src/OpcUaKb.Test/bin/Release/net10.0/AngleSharp.dll
-          $document = [AngleSharp.Html.Parser.HtmlParser]::new().ParseDocument($html)
-          $main = $document.GetElementById('content')
-          $article = if ($main) { $main.QuerySelector('article.full-document') }
-          if (-not $main) { Write-Host 'AngleSharp did not return #content.' }
-          if (-not $article) { Write-Host 'AngleSharp did not return article.full-document inside #content.' }
-          $container = $article ?? $main ?? $document.Body
-          $headings = $container.QuerySelectorAll('h2,h3,h4,h5,h6')
-          $outline = [ordered]@{
-            container = $container.TagName
-            children = @($container.Children | Group-Object TagName | Select-Object Name,Count)
-            headings = $headings.Length
-            paths = @(
-              $headings | ForEach-Object {
-                $node = $_
-                $tags = @(while ($node -and $node -ne $container) {
-                  $node.TagName
-                  $node = $node.ParentElement
-                })
-                $tags -join '<'
-              } | Group-Object | Select-Object Name,Count
-            )
-          }
-          $outline | ConvertTo-Json -Compress
 
       - name: Qualify dotnet tool packaging
         run: dotnet pack src/OpcUaKb.McpServer -c Release --no-build -o ./nupkg -p:RepositoryCommit=${{ github.sha }}
