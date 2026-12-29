@@ -12,7 +12,7 @@ $inputs = @(
     @{
         Name = 'opc-10000-3-v1.05.06-full.html'
         Url = 'https://reference.opcfoundation.org/specs/OPC-10000-3/v1.05.06/full'
-        Sha256 = 'EF895F50739F2313D4E1F3035226661AB81F8EBE54A75FAB359A6B3C094AA885'
+        Sha256 = 'B0A8BB62E64C571E569C8B905474E124A10AE83480D178EB4F073296C1B63EE3'
     }
 )
 
