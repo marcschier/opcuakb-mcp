@@ -64,15 +64,29 @@ jobs:
         run: |
           $path = './src/OpcUaKb.Test/bin/Release/net10.0/testdata/opc-10000-3-v1.05.06-full.html'
           $html = Get-Content -LiteralPath $path -Raw
+          $ErrorActionPreference = 'Stop'
+          Add-Type -Path ./src/OpcUaKb.Test/bin/Release/net10.0/AngleSharp.dll
+          $document = [AngleSharp.Html.Parser.HtmlParser]::new().ParseDocument($html)
+          $main = $document.GetElementById('content')
+          $article = if ($main) { $main.QuerySelector('article.full-document') }
+          if (-not $main) { Write-Host 'AngleSharp did not return #content.' }
+          if (-not $article) { Write-Host 'AngleSharp did not return article.full-document inside #content.' }
+          $container = $article ?? $main ?? $document.Body
+          $headings = $container.QuerySelectorAll('h2,h3,h4,h5,h6')
           $outline = [ordered]@{
-            bytes = (Get-Item -LiteralPath $path).Length
-            mainTags = [regex]::Matches($html, '(?i)<main(?=\s|>)').Count
-            contentIds = [regex]::Matches($html, '(?i)\bid\s*=\s*["'']content["'']').Count
-            fullDocumentMarkers = [regex]::Matches($html, '(?i)\bfull-document\b').Count
-            sectionNumberMarkers = [regex]::Matches($html, '(?i)\bsec-number\b').Count
-            numberedHeadings = [regex]::Matches($html, '(?i)<h[2-6](?=\s|>)').Count
-            expectedFigure = $html.Contains('8014926a8f9a58f706ff2536d9d67a2eeca85592677b97489fe9370db2382299')
-            challengeMarkers = [regex]::IsMatch($html, '(?i)cf-chl|challenge-platform|access denied|request blocked|captcha')
+            container = $container.TagName
+            children = @($container.Children | Group-Object TagName | Select-Object Name,Count)
+            headings = $headings.Length
+            paths = @(
+              $headings | ForEach-Object {
+                $node = $_
+                $tags = @(while ($node -and $node -ne $container) {
+                  $node.TagName
+                  $node = $node.ParentElement
+                })
+                $tags -join '<'
+              } | Group-Object | Select-Object Name,Count
+            )
           }
           $outline | ConvertTo-Json -Compress
 
