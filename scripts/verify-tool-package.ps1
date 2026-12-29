@@ -44,11 +44,22 @@ try {
         throw 'Packaged MCP manifest tool identity is incorrect.'
     }
     $settings = @($archive.Entries | Where-Object FullName -like 'tools/*/DotnetToolSettings.xml')
-    if ($settings.Count -ne 1) { throw 'Expected exactly one dotnet tool settings file.' }
-    $reader = [System.IO.StreamReader]::new($settings[0].Open())
-    try { [xml]$toolSettings = $reader.ReadToEnd() } finally { $reader.Dispose() }
-    if ($toolSettings.DotNetCliTool.Commands.Command.Name -ne $server.transport.stdio.command) {
-        throw 'The dotnet tool command and packaged MCP stdio command do not match.'
+    $frameworks = @('net10.0', 'net11.0')
+    if ($settings.Count -ne $frameworks.Count) {
+        throw 'Expected exactly one dotnet tool settings file per supported framework.'
+    }
+    foreach ($framework in $frameworks) {
+        $directory = "tools/$framework/any"
+        $entry = $archive.GetEntry("$directory/DotnetToolSettings.xml")
+        if (-not $entry -or -not $archive.GetEntry("$directory/OpcUaKb.McpServer.dll") -or
+            -not $archive.GetEntry("$directory/OpcUaKb.McpServer.runtimeconfig.json")) {
+            throw "The tool package is missing required assets for $framework."
+        }
+        $reader = [System.IO.StreamReader]::new($entry.Open())
+        try { [xml]$toolSettings = $reader.ReadToEnd() } finally { $reader.Dispose() }
+        if ($toolSettings.DotNetCliTool.Commands.Command.Name -ne $server.transport.stdio.command) {
+            throw "The dotnet tool command for $framework and packaged MCP stdio command do not match."
+        }
     }
     if ($ExpectedPackageVersion) {
         if ($package.version -ne $ExpectedPackageVersion) {
@@ -57,7 +68,7 @@ try {
     } elseif ($package.version -ne $sourceVersion -and $package.version -notlike "$sourceVersion-g*") {
         throw "Package version '$($package.version)' does not match source version '$sourceVersion'."
     }
-    Write-Host "Verified tool $($package.version), MCP manifest $($server.version), repository $repository, source $ExpectedCommit."
+    Write-Host "Verified tool $($package.version) ($($frameworks -join ', ')), MCP manifest $($server.version), repository $repository, source $ExpectedCommit."
 } finally {
     $archive.Dispose()
 }

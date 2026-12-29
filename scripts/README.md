@@ -165,7 +165,7 @@ opcua-kb-mcp --stdio
 Or from source:
 
 ```bash
-dotnet run --project src/OpcUaKb.McpServer -- --stdio
+dotnet run --project src/OpcUaKb.McpServer -f net10.0 -- --stdio
 ```
 
 ### Environment Variables

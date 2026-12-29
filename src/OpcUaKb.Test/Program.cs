@@ -7,12 +7,12 @@ using Microsoft.Extensions.Logging.Abstractions;
 
 // ── Test selector ──────────────────────────────────────────────────────
 // Usage:
-//   dotnet run --project src/OpcUaKb.Test           → run all tests (KB test skipped if no SEARCH_API_KEY)
-//   dotnet run --project src/OpcUaKb.Test -- url    → run only the URL absolutizer test
-//   dotnet run --project src/OpcUaKb.Test -- sts    → run only the STS metadata parser test
-//   dotnet run --project src/OpcUaKb.Test -- html   → run only the spec HTML parser test
-//   dotnet run --project src/OpcUaKb.Test -- mapping → run local companion-projection parser/filter tests
-//   dotnet run --project src/OpcUaKb.Test -- kb     → run only the live Knowledge Base test
+//   dotnet run --project src/OpcUaKb.Test -f net10.0            → run all tests (KB test skipped if no SEARCH_API_KEY)
+//   dotnet run --project src/OpcUaKb.Test -f net10.0 -- url     → run only the URL absolutizer test
+//   dotnet run --project src/OpcUaKb.Test -f net10.0 -- sts     → run only the STS metadata parser test
+//   dotnet run --project src/OpcUaKb.Test -f net10.0 -- html    → run only the spec HTML parser test
+//   dotnet run --project src/OpcUaKb.Test -f net10.0 -- mapping → run local companion-projection parser/filter tests
+//   dotnet run --project src/OpcUaKb.Test -f net10.0 -- kb      → run only the live Knowledge Base test
 var selector = args.Length > 0 ? args[0].ToLowerInvariant() : "all";
 
 if (selector is "url" or "all")

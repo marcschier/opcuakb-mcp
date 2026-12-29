@@ -1,4 +1,4 @@
-FROM mcr.microsoft.com/dotnet/sdk:10.0.404@sha256:fe0fd4e93bd2fbb47c883b7a6369e5c8d3db8bf01cdc5981f6ee35fbdf3ff4fb AS build
+FROM mcr.microsoft.com/dotnet/sdk:11.0.101@sha256:d50f6bd1a60bcc7a16eb0ea542e5663a7ddba5308a35f106c53e5c4465873831 AS build
 WORKDIR /src
 COPY global.json Directory.Build.props version.json ./
 COPY src/OpcUaKb.McpServer/OpcUaKb.McpServer.csproj src/OpcUaKb.McpServer/
@@ -6,9 +6,9 @@ COPY src/OpcUaKb.Core/OpcUaKb.Core.csproj src/OpcUaKb.Core/
 RUN dotnet restore src/OpcUaKb.McpServer/OpcUaKb.McpServer.csproj
 COPY src/OpcUaKb.McpServer/ src/OpcUaKb.McpServer/
 COPY src/OpcUaKb.Core/ src/OpcUaKb.Core/
-RUN dotnet publish src/OpcUaKb.McpServer/OpcUaKb.McpServer.csproj -c Release -o /app
+RUN dotnet publish src/OpcUaKb.McpServer/OpcUaKb.McpServer.csproj -c Release -f net10.0 --no-restore -o /app
 
-FROM mcr.microsoft.com/dotnet/aspnet:10.0.15@sha256:bfd912c83295ce66d4b706ebb8541b9f14259b0e76fbb88b2751f58ce2399d2e
+FROM mcr.microsoft.com/dotnet/aspnet:10.0.16@sha256:482bca7e7729e4a3231f67968b91a9ae167943e8d9f1c9b3e8f4ec0216c3afeb
 WORKDIR /app
 COPY --from=build /app .
 EXPOSE 8080

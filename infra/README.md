@@ -72,7 +72,7 @@ The script is **idempotent** — safe to run multiple times. It performs:
 
 - [Azure CLI](https://learn.microsoft.com/cli/azure/install-azure-cli) (logged in with `az login`)
 - [Docker](https://docs.docker.com/get-docker/) (for container builds)
-- [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0)
+- [.NET 11 SDK](https://dotnet.microsoft.com/download/dotnet/11.0)
 - [nbgv](https://github.com/dotnet/Nerdbank.GitVersioning) (`dotnet tool install -g nbgv`)
 
 ### Bicep Structure

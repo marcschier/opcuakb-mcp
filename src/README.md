@@ -1,6 +1,6 @@
 # Source Projects
 
-All projects target .NET 10 with nullable enabled and implicit usings.
+All projects target .NET 10 and .NET 11 with nullable enabled and implicit usings.
 
 ## Projects
 
@@ -31,14 +31,14 @@ There are no unit tests. `OpcUaKb.Test` is a console app whose live queries requ
 
 | Package | Version | Used By |
 |---------|---------|---------|
-| `Azure.Search.Documents` | 12.0.0 | Core, Pipeline, Indexer, McpServer, Setup, Test |
+| `Azure.Search.Documents` | 12.1.0 | Core, Pipeline, Indexer, McpServer, Setup, Test |
 | `Azure.AI.OpenAI` | 2.9.0-beta.1 | Pipeline, Indexer |
 | `Azure.Identity` | 1.21.0 | Core, Pipeline, Indexer, Setup, Test |
-| `Azure.Storage.Blobs` | 12.30.1 | Core, Crawler, Indexer, Pipeline, McpServer |
-| `Azure.Storage.Queues` | 12.28.1 | Core, McpServer |
-| `AngleSharp` | 1.10.3 | Crawler, Indexer, Pipeline, Test |
-| `ModelContextProtocol.AspNetCore` | 2.4.0 | McpServer |
-| `ModelContextProtocol` (Core) | 2.4.0 | Core, HostedAgent (direct MCP client) |
+| `Azure.Storage.Blobs` | 12.30.2 | Core, Crawler, Indexer, Pipeline, McpServer |
+| `Azure.Storage.Queues` | 12.28.2 | Core, McpServer |
+| `AngleSharp` | 1.11.4 | Crawler, Indexer, Pipeline, Test |
+| `ModelContextProtocol.AspNetCore` | 2.5.0 | McpServer |
+| `ModelContextProtocol` (Core) | 2.5.0 | Core, HostedAgent (direct MCP client) |
 | `Microsoft.Agents.AI.Foundry.Hosting` | 1.11.1-preview.260625.1 | HostedAgent (Agent Framework + Responses v1) |
 | `Azure.AI.Projects` | 2.1.0-beta.4 | HostedAgent (project client + AsAIAgent) |
 
@@ -80,7 +80,7 @@ export CLOUDLIB_PASSWORD="your-password"
 # storage account (in production the pipeline job's MI has this role).
 az login
 
-dotnet run --project src/OpcUaKb.Pipeline
+dotnet run --project src/OpcUaKb.Pipeline -f net10.0
 ```
 
 ### Triggering in Azure
@@ -97,8 +97,8 @@ The MCP server is the single endpoint for all 17 tools including RAG Q&A and asy
 
 | Mode | Command | Use Case |
 |------|---------|----------|
-| HTTP/SSE (default) | `dotnet run --project src/OpcUaKb.McpServer` | Hosted on Azure Container Apps |
-| stdio | `dotnet run --project src/OpcUaKb.McpServer -- --stdio` | Local use with Claude Desktop, etc. |
+| HTTP/SSE (default) | `dotnet run --project src/OpcUaKb.McpServer -f net10.0` | Hosted on Azure Container Apps |
+| stdio | `dotnet run --project src/OpcUaKb.McpServer -f net10.0 -- --stdio` | Local use with Claude Desktop, etc. |
 
 ### Environment Variables
 

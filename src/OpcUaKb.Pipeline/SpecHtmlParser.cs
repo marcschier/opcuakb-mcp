@@ -90,7 +90,9 @@ public sealed class SpecHtmlParser
         SectionChunkBuilder? current = null;
         var unnumberedCounter = 0;
 
-        foreach (var element in container.Children)
+        // The Single Page view can wrap each heading and its body in a section.
+        foreach (var element in container.Children.SelectMany(element =>
+                     element.LocalName == "section" ? element.Children.AsEnumerable() : [element]))
         {
             if (TryGetHeadingLevel(element.TagName, out var level))
             {
